@@ -45,7 +45,7 @@ Data слой приложения состоит из двух частей: р
 * `GiftService`. Класс представляет из себя замоканное общение с сервером. Главные функциональности -- создание ссылок для поздравлений, а также получение поздравлений по ссылкам. В нашей реализации существуют две ссылки: одна для человека, которому доступно скачивание билета из поздравления (тот, кому дарят), второму -- возможность купить билет, к которому привязано поздравление (тот, с кем делятся в соцсетях). Получение поздравления происходит по сгенерированным ранее ссылкам. В дальнейшем можно будет написать реальный сервер, а при генерации ссылки или получении поздравления учитывать дополнительные параметры: токен доступа человека, email и другие. 
 
 ## Репозиторий
-* `GiftRepository`. Общение презентеров с data слоем ведется через GiftRepository, предоставляющим доступ к GiftService и GiftStorage. Общение презентера с репозиторием ведется в терминах [сущностей](https://github.com/thevery/yamblz-tickets/wiki/Сущности).
+* `GiftRepository`. Общение презентеров с data слоем ведется через GiftRepository, предоставляющим доступ к GiftService и GiftStorage. Общение презентера с репозиторием ведется в терминах сущностей.
 
 
 # Покупка
@@ -79,10 +79,10 @@ RecyclerView показан снизу, он содержит миниатюры
 
 ## Анимации
 Для конструктора требовались анимации кнопок. При развитии приложения их поведение усложнялось.
-Для решения этой проблемы был создан [ControlsAnimator](https://github.com/thevery/yamblz-tickets/blob/dev/app/src/main/java/com/yamblzteam/yamblztickets/util/ControlsAnimator.java). Он позволяет разделить все кнопки на группы, задать им позицию, на которую им нужно переместиться, и управлять ими по ключу группы.
+Для решения этой проблемы был создан ControlsAnimator. Он позволяет разделить все кнопки на группы, задать им позицию, на которую им нужно переместиться, и управлять ими по ключу группы.
 
 ## Добавление шаблонов, фото и видео
-Для добавления в поздравление шаблонов, фото и видео используется [`MediaPickerFragment`](https://github.com/thevery/yamblz-tickets/blob/dev/app/src/main/java/com/yamblzteam/yamblztickets/presentation/media_picker/MediaPickerFragment.java). Можно было создать для шаблонов и фото с видео два отдельных фрагмента, но мы решили вместо дублирования кода использовать паттерн State. Фрагмент создается с помощью метода newInstance, в который передается тип -- TEMPLATES или MEDIA. При попытке создания фрагмента без типа выкинется IllegalStateException. В обеих версиях фрагмента снизу находится RecyclerView, в котором можно помечать галочкой файлы, которые хочется добавить к поздравлению. 
+Для добавления в поздравление шаблонов, фото и видео используется `MediaPickerFragment`. Можно было создать для шаблонов и фото с видео два отдельных фрагмента, но мы решили вместо дублирования кода использовать паттерн State. Фрагмент создается с помощью метода newInstance, в который передается тип -- TEMPLATES или MEDIA. При попытке создания фрагмента без типа выкинется IllegalStateException. В обеих версиях фрагмента снизу находится RecyclerView, в котором можно помечать галочкой файлы, которые хочется добавить к поздравлению. 
 
 ### Добавление шаблонов
 Некоторые фотографии и видео являются предустановленными в apk. Они хранятся в папке assets и при выборе копируются в кеш приложения. Для остальных частей приложения они неотличимы от файлов, добавленных из галереи.
@@ -91,11 +91,11 @@ RecyclerView показан снизу, он содержит миниатюры
 Первые два элемента в RecyclerView отвечают за открытие системной камеры и галереи. А последующие элементы отображают последние фото и видео пользователя. Для получения фото/видео c камеры в локальном хранилище создается файл, с помощью `FileProvider` мы получаем его `Uri` и передаем его в неявный `Intent`. Для открытия системной галереи также кидается неявный `Intent`. В методе `onActivityResult` в приходящем `Intent` проверятся как `Data` так и `ClipData`, так как на разных устройствах по-разному. Для получения последних фото/видео из галере используется `BriteContentResolver` из библиотеки [SQL Brite](https://github.com/square/sqlbrite).
 
 ## Добавление цветного фона
-Реализовано в пакете [adding_color](https://github.com/thevery/yamblz-tickets/tree/dev/app/src/main/java/com/yamblzteam/yamblztickets/presentation/adding_color).
-Для выбора цвета фона используется [ColorPickerAdapter](https://github.com/thevery/yamblz-tickets/blob/dev/app/src/main/java/com/yamblzteam/yamblztickets/presentation/adding_text/ColorPickerAdapter.java). 
+Реализовано в пакете adding_color.
+Для выбора цвета фона используется ColorPickerAdapter. 
 
 ## Добавление стикеров и текста
-[`AddingTextFragment`](https://github.com/thevery/yamblz-tickets/blob/dev/app/src/main/java/com/yamblzteam/yamblztickets/presentation/adding_text/AddingTextFragment.java) и [`StickersFragment`](https://github.com/thevery/yamblz-tickets/blob/dev/app/src/main/java/com/yamblzteam/yamblztickets/presentation/stickers/StickersFragment.java) отвечают за добавление текста и стикеров соответственно. Для обработки жестов `pan`, `pinch` и `rotate` используется порт [`UIGestureRecognizer`](https://developer.apple.com/documentation/uikit/uigesturerecognizer) из iOS - [`Android UIGestureRecognizer`](https://github.com/sephiroth74/AndroidUIGestureRecognizer). Чтобы сохранить позицию стикера или текста мы переводим абсолютные координаты в проценты с помощью [`WindowUtil`](https://github.com/thevery/yamblz-tickets/blob/dev/app/src/main/java/com/yamblzteam/yamblztickets/util/WindowUtil.java). Также мы отслеживаем открытие/закрытие клавиатуры с помощью метода `addOnKeyboardStateListener` в [`KeyboardUtils`](https://github.com/thevery/yamblz-tickets/blob/dev/app/src/main/java/com/yamblzteam/yamblztickets/util/KeyboardUtils.java) для того, чтобы клавиатура не закрывала текст.
+`AddingTextFragment` и `StickersFragment` отвечают за добавление текста и стикеров соответственно. Для обработки жестов `pan`, `pinch` и `rotate` используется порт [`UIGestureRecognizer`](https://developer.apple.com/documentation/uikit/uigesturerecognizer) из iOS - [`Android UIGestureRecognizer`](https://github.com/sephiroth74/AndroidUIGestureRecognizer). Чтобы сохранить позицию стикера или текста мы переводим абсолютные координаты в проценты с помощью `WindowUtil`. Также мы отслеживаем открытие/закрытие клавиатуры с помощью метода `addOnKeyboardStateListener` в `KeyboardUtils` для того, чтобы клавиатура не закрывала текст.
 
 
 # Просмотр
